@@ -20,7 +20,8 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: Build and push backend image
+      - id: build-backend
+        name: Build and push backend image
         uses: docker/build-push-action@v6
         with:
           context: ./backend
@@ -40,11 +41,11 @@ jobs:
         uses: google-github-actions/deploy-cloudrun@v3
         with:
           service: blog-backend
-          image: ${{ secrets.DOCKERHUB_USERNAME }}/blog-backend:${{ github.sha }}
+          image: ${{ secrets.DOCKERHUB_USERNAME }}/blog-backend@${{ steps.build-backend.outputs.digest }}
           region: ${{ secrets.GOOGLECLOUD_REGION }}
-          flags: --verbosity=debug
 
-      - name: Build and push frontend image
+      - id: build-frontend
+        name: Build and push frontend image
         uses: docker/build-push-action@v6
         with:
           context: .
@@ -60,6 +61,5 @@ jobs:
         uses: google-github-actions/deploy-cloudrun@v3
         with:
           service: blog-frontend
-          image: ${{ secrets.DOCKERHUB_USERNAME }}/blog-frontend:${{ github.sha }}
+          image: ${{ secrets.DOCKERHUB_USERNAME }}/blog-frontend@${{ steps.build-frontend.outputs.digest }}
           region: ${{ secrets.GOOGLECLOUD_REGION }}
-          flags: --verbosity=debug
