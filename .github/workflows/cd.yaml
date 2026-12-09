@@ -33,6 +33,9 @@ jobs:
           provenance: false
           tags: ${{ secrets.DOCKERHUB_USERNAME }}/blog-backend:${{ github.sha }}
 
+      - name: Wait for backend image availability
+        run: sleep 60
+
       - id: deploy-backend
         name: Deploy backend
         uses: google-github-actions/deploy-cloudrun@v1
@@ -51,6 +54,9 @@ jobs:
           provenance: false
           tags: ${{ secrets.DOCKERHUB_USERNAME }}/blog-frontend:${{ github.sha }}
           build-args: VITE_BACKEND_URL=${{ steps.deploy-backend.outputs.url }}/api/v1
+
+      - name: Wait for frontend image availability
+        run: sleep 60
 
       - id: deploy-frontend
         name: Deploy frontend
