@@ -5,6 +5,7 @@ import { PostSorting } from "./components/PostSorting.jsx";
 import { useQuery } from "@tanstack/react-query";
 import { getPosts } from "./api/posts.js";
 import { useState } from "react";
+
 export function Blog() {
   const [author, setAuthor] = useState("");
   const [sortBy, setSortBy] = useState("createdAt");
@@ -13,9 +14,12 @@ export function Blog() {
     queryKey: ["posts", { author, sortBy, sortOrder }],
     queryFn: () => getPosts({ author, sortBy, sortOrder }),
   });
+
   const posts = postsQuery.data ?? [];
+
   return (
     <div style={{ padding: 8 }}>
+      <h1>Welcome to My Blog!</h1>
       <CreatePost />
       <br />
       <hr />
