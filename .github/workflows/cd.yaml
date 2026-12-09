@@ -1,3 +1,4 @@
+
 name: Deploy Blog Application
 
 on:
@@ -8,6 +9,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     outputs:
       backend-digest: ${{ steps.build-backend.outputs.digest }}
       frontend-digest: ${{ steps.build-frontend.outputs.digest }}
@@ -48,9 +50,10 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+
     environment:
       name: production
-      url: ${{ steps.deploy-frontend.outputs.url }}
+      url: https://blog-frontend-792643124519.us-east4.run.app
 
     steps:
       - name: Authenticate to Google Cloud
@@ -58,44 +61,29 @@ jobs:
         with:
           credentials_json: ${{ secrets.GOOGLECLOUD_CREDENTIALS }}
 
-      - id: deploy-backend
-        name: Deploy backend with retry on transient mirror/pull failure
-        uses: google-github-actions/deploy-cloudrun@v3
-        with:
-          service: blog-backend
-          image: ${{ secrets.DOCKERHUB_USERNAME }}/blog-backend@${{ needs.build.outputs.backend-digest }}
-          region: ${{ secrets.GOOGLECLOUD_REGION }}
+      - name: Set up Google Cloud CLI
+        uses: google-github-actions/setup-gcloud@v3
 
-      - name: Retry backend deployment if image retrieval failed
-        if: failure() && steps.deploy-backend.conclusion == 'failure'
+      - name: Deploy backend with retries
         uses: nick-fields/retry@v3
         with:
-          timeout_minutes: 5
+          timeout_minutes: 15
           max_attempts: 3
-          retry_wait_seconds: 20
+          retry_wait_seconds: 60
           command: |
             gcloud run deploy blog-backend \
-              --image="${{ secrets.DOCKERHUB_USERNAME }}/blog-backend@${{ needs.build.outputs.backend-digest }}" \
+              --image="docker.io/${{ secrets.DOCKERHUB_USERNAME }}/blog-backend@${{ needs.build.outputs.backend-digest }}" \
               --region="${{ secrets.GOOGLECLOUD_REGION }}" \
               --quiet
 
-      - id: deploy-frontend
-        name: Deploy frontend
-        uses: google-github-actions/deploy-cloudrun@v3
-        with:
-          service: blog-frontend
-          image: ${{ secrets.DOCKERHUB_USERNAME }}/blog-frontend@${{ needs.build.outputs.frontend-digest }}
-          region: ${{ secrets.GOOGLECLOUD_REGION }}
-
-      - name: Retry frontend deployment if image retrieval failed
-        if: failure() && steps.deploy-frontend.conclusion == 'failure'
+      - name: Deploy frontend with retries
         uses: nick-fields/retry@v3
         with:
-          timeout_minutes: 5
+          timeout_minutes: 15
           max_attempts: 3
-          retry_wait_seconds: 20
+          retry_wait_seconds: 60
           command: |
             gcloud run deploy blog-frontend \
-              --image="${{ secrets.DOCKERHUB_USERNAME }}/blog-frontend@${{ needs.build.outputs.frontend-digest }}" \
+              --image="docker.io/${{ secrets.DOCKERHUB_USERNAME }}/blog-frontend@${{ needs.build.outputs.frontend-digest }}" \
               --region="${{ secrets.GOOGLECLOUD_REGION }}" \
               --quiet
