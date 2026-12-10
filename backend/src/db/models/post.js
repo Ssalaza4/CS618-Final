@@ -6,7 +6,11 @@ const postSchema = new Schema(
     author: { type: Schema.Types.ObjectId, ref: "user", required: true },
     contents: String,
     tags: [String],
+    instructions: String,
+    image: String,
   },
   { timestamps: true },
 );
 export const Post = mongoose.model("post", postSchema);
+
+// project changes: have added instructions and image to capture recipe changes
