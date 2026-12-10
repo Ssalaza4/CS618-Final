@@ -4,9 +4,10 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "lint": "eslint src",
+    "dev": "nodemon src/index.js",
+    "start": "node src/index.js",
     "test": "NODE_OPTIONS=--experimental-vm-modules jest",
-    "start": "nodemon src/index.js"
+    "lint": "eslint src"
   },
   "dependencies": {
     "bcrypt": "^5.1.1",

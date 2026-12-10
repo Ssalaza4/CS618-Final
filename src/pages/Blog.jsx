@@ -6,6 +6,9 @@ import { useQuery } from "@tanstack/react-query";
 import { getPosts } from "../api/posts.js";
 import { useState } from "react";
 import { Header } from "../components/Header.jsx";
+import { Helmet } from "react-helmet-async";
+
+// import PropTypes from "prop-types";
 
 export function Blog() {
   const [author, setAuthor] = useState("");
@@ -17,9 +20,15 @@ export function Blog() {
   });
 
   const posts = postsQuery.data ?? [];
-
   return (
     <div style={{ padding: 8 }}>
+      <Helmet>
+        <title>Full-Stack React Blog</title>
+        <meta
+          name="description"
+          content="A blog full of recipes for a student full stack project."
+        />
+      </Helmet>
       <Header />
       <br />
       <hr />
