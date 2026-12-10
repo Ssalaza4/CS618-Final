@@ -19,12 +19,33 @@ let samplePosts = [];
 beforeAll(async () => {
   testUser = await createUser({ username: "sample", password: "user" });
   samplePosts = [
-    { title: "Learning Redux", author: testUser._id, tags: ["redux"] },
-    { title: "Learn React Hooks", author: testUser._id, tags: ["react"] },
     {
-      title: "Full-Stack React Projects",
+      title: "Salteñas",
       author: testUser._id,
-      tags: ["react", "nodejs"],
+      contents:
+        "1 cup of Flour, beef, 5 potatoes potatoes, cup of peas, 2 eggs, 1 cup of aji amarillo",
+      instructions: "Prepare the filling, chill, fill the dough and bake",
+      image:
+        "https://mission-food.com/wp-content/uploads/2024/01/Bolivian-Saltenas-de-Pollo-29.jpg",
+      tags: ["bolivian", "pastry"],
+    },
+    {
+      title: "Silpancho",
+      author: testUser._id,
+      contents: "Beef, 1 cup of rice, 3 potatoes, 2 eggs, 2 tomatoes, 2 onions",
+      instructions: "Flatten the beef, coat with breadcrumbs and fry",
+      image:
+        "https://upload.wikimedia.org/wikipedia/commons/5/5a/Silpancho.jpg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original",
+      tags: ["bolivian", "beef"],
+    },
+    {
+      title: "Sopa de Maní",
+      author: testUser._id,
+      contents: "Peanuts, beef, potatoes, carrots, pasta",
+      instructions: "Blend the peanuts and cook with beef and vegetables",
+      image:
+        "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQBWQXCs0gq3niL8OQMD9RFC4R2IsEe0xSOcWVdVuGdlg&s=10",
+      tags: ["bolivian", "soup"],
     },
   ];
 });
@@ -64,7 +85,7 @@ describe("updating posts", () => {
       contents: "some change",
     });
     const updatedPost = await Post.findById(createdSamplePosts[0]._id);
-    expect(updatedPost.title).toEqual("Learning Redux");
+    expect(updatedPost.title).toEqual("Salteñas");
   });
   test("should update the updatedAt timestamp", async () => {
     await updatePost(testUser._id, createdSamplePosts[0]._id, {
@@ -132,7 +153,7 @@ describe("listing posts", () => {
     expect(posts.length).toBe(3);
   });
   test("should be able to filter posts by tag", async () => {
-    const posts = await listPostsByTag("nodejs");
+    const posts = await listPostsByTag("soup");
     expect(posts.length).toBe(1);
   });
 });
@@ -141,9 +162,12 @@ describe("listing posts", () => {
 describe("creating posts", () => {
   test("with all parameters should succeed", async () => {
     const post = {
-      title: "Hello Mongoose!",
-      contents: "This post is stored in a MongoDB database using Mongoose.",
-      tags: ["mongoose", "mongodb"],
+      title: "Falso Conejo",
+      contents: "Beef, breadcrumbs, onions, tomatoes, aji colorado",
+      instructions: "Flatten the beef, fry and simmer in the sauce",
+      image:
+        "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTmq0w6aOYZV-StuwRPI0IbFY1LqicN0V1O888tosS5gw&s=10",
+      tags: ["bolivian", "beef"],
     };
     const createdPost = await createPost(testUser._id, post);
     expect(createdPost._id).toBeInstanceOf(mongoose.Types.ObjectId);
