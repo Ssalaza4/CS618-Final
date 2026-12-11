@@ -1,29 +1,35 @@
 import { useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation as useGraphQLMutation } from "@apollo/client/react/index.js";
+import {
+  CREATE_POST,
+  GET_POSTS,
+  GET_POSTS_BY_AUTHOR,
+} from "../api/graphql/posts.js";
 import { useAuth } from "../contexts/AuthContext.jsx";
-import { createPost } from "../api/posts.js";
+import { Link } from "react-router-dom";
+import slug from "slug";
+
 export function CreatePost() {
   const [title, setTitle] = useState("");
   const [contents, setContents] = useState("");
   const [instructions, setInstructions] = useState("");
   const [image, setImage] = useState("");
   const [token] = useAuth();
-  // REMOVE author
-  const queryClient = useQueryClient();
-  const createPostMutation = useMutation({
-    mutationFn: () =>
-      createPost(token, { title, contents, instructions, image }), // REMOVE AUTHOR & ADDED RECIPE CHANGES
-    onSuccess: () => queryClient.invalidateQueries(["posts"]),
+  const [createPost, { loading, data }] = useGraphQLMutation(CREATE_POST, {
+    variables: { title, contents, instructions, image },
+    context: { headers: { Authorization: `Bearer ${token}` } },
+    refetchQueries: [GET_POSTS, GET_POSTS_BY_AUTHOR],
   });
   const handleSubmit = (e) => {
     e.preventDefault();
-    createPostMutation.mutate();
+    createPost();
   };
-  if (!token) return <div>Please log in to add recipes.</div>;
+  if (!token) return <div>Please log in to create new recipes.</div>;
+
   return (
     <form onSubmit={handleSubmit}>
       <div>
-        <label htmlFor="create-title">Recipe Name: </label>
+        <label htmlFor="create-title">Recipe Title: </label>
         <input
           type="text"
           name="create-title"
@@ -33,45 +39,46 @@ export function CreatePost() {
         />
       </div>
       <br />
-      <div>
-        <label htmlFor="ingredients">Ingredients: </label>
-        <textarea
-          id="ingredients"
-          value={contents}
-          onChange={(e) => setContents(e.target.value)}
-        />
-      </div>
-
-      <div>
-        <label htmlFor="instructions">Cooking Instructions: </label>
-        <textarea
-          id="instructions"
-          value={instructions}
-          onChange={(e) => setInstructions(e.target.value)}
-        />
-      </div>
-
-      <div>
-        <label htmlFor="image">Recipe Image: </label>
-        <input
-          id="image"
-          type="text"
-          value={image}
-          onChange={(e) => setImage(e.target.value)}
-          placeholder="Enter image URL"
-        />
-      </div>
+      <label htmlFor="create-contents">Ingredients:</label>
+      <br />
+      <textarea
+        id="create-contents"
+        value={contents}
+        onChange={(e) => setContents(e.target.value)}
+      />
+      <br />
+      <label htmlFor="create-instructions">Instructions:</label>
+      <br />
+      <textarea
+        id="create-instructions"
+        value={instructions}
+        onChange={(e) => setInstructions(e.target.value)}
+      />
+      <br />
+      <label htmlFor="create-image">Image URL: </label>
+      <input
+        id="create-image"
+        type="text"
+        value={image}
+        onChange={(e) => setImage(e.target.value)}
+      />
       <br />
       <br />
       <input
         type="submit"
-        value={createPostMutation.isPending ? "Creating...." : "Create"}
-        disabled={!title}
+        value={loading ? "Creating...." : "Create"}
+        disabled={!title || loading}
       />
-      {createPostMutation.isSuccess ? (
+      {data?.createPost ? (
         <>
           <br />
-          Recipe added successfully!
+          Post{" "}
+          <Link
+            to={`/posts/${data.createPost.id}/${slug(data.createPost.title)}`}
+          >
+            {data.createPost.title}
+          </Link>{" "}
+          created successfully!
         </>
       ) : null}
     </form>
