@@ -48,3 +48,12 @@ export async function updatePost(userId, postId, { title, contents, tags }) {
 export async function deletePost(userId, postId) {
   return await Post.deleteOne({ _id: postId, author: userId });
 }
+
+//find by and update by post id increase likes by 1//
+export async function likePost(postId) {
+  return await Post.findByIdAndUpdate(
+    postId,
+    { $inc: { likes: 1 } },
+    { new: true },
+  );
+}

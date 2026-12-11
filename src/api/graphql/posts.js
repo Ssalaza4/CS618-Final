@@ -6,6 +6,7 @@ export const POST_FIELDS = gql`
     contents
     instructions
     image
+    likes
     tags
     updatedAt
     createdAt
@@ -49,6 +50,15 @@ export const CREATE_POST = gql`
     ) {
       id
       title
+    }
+  }
+`;
+
+export const LIKE_POST = gql`
+  mutation likePost($postId: ID!) {
+    likePost(postId: $postId) {
+      id
+      likes
     }
   }
 `;

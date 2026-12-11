@@ -1,7 +1,7 @@
 import { GraphQLError } from "graphql";
 
 import { createUser, loginUser } from "../services/users.js";
-import { createPost } from "../services/posts.js";
+import { createPost, likePost } from "../services/posts.js";
 
 export const mutationSchema = `#graphql
 
@@ -19,6 +19,7 @@ type Mutation {
     tags: [String]
   ): Post
 
+  likePost(postId: ID!): Post
 }
 `;
 
@@ -55,6 +56,20 @@ export const mutationResolver = {
         image,
         tags,
       });
+    },
+    likePost: async (parent, { postId }, { auth }) => {
+      if (!auth) {
+        throw new GraphQLError(
+          "You need to be authenticated to perform this action.",
+          {
+            extensions: {
+              code: "UNAUTHORIZED",
+            },
+          },
+        );
+      }
+
+      return await likePost(postId);
     },
   },
 };

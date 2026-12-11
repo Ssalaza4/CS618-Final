@@ -7,6 +7,7 @@ type Post {
   contents: String
   instructions: String
   image: String
+  likes: Int
   tags: [String!]
   createdAt: Float
   updatedAt: Float

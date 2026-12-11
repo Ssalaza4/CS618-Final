@@ -8,6 +8,7 @@ const postSchema = new Schema(
     tags: [String],
     instructions: String,
     image: String,
+    likes: { type: Number, default: 0 },
   },
   { timestamps: true },
 );

@@ -2,6 +2,9 @@ import PropTypes from "prop-types";
 import { User } from "./User.jsx";
 import { Link } from "react-router-dom";
 import slug from "slug";
+import { useMutation as useGraphQLMutation } from "@apollo/client/react/index.js";
+import { LIKE_POST } from "../api/graphql/posts.js";
+import { useAuth } from "../contexts/AuthContext.jsx";
 
 export function Post({
   title,
@@ -10,8 +13,16 @@ export function Post({
   instructions,
   image,
   id,
+  likes = 0,
   fullPost = false,
 }) {
+  const [token] = useAuth();
+
+  const [likePost, { loading }] = useGraphQLMutation(LIKE_POST, {
+    variables: { postId: id },
+    context: { headers: { Authorization: `Bearer ${token}` } },
+  });
+
   return (
     <article>
       {fullPost ? (
@@ -36,6 +47,12 @@ export function Post({
           Written by <User {...author} />
         </em>
       )}
+      <div>
+        <button onClick={() => likePost()} disabled={!token || loading}>
+          Like
+        </button>
+        <span> {likes ?? 0} likes</span>
+      </div>
     </article>
   );
 }
@@ -47,5 +64,6 @@ Post.propTypes = {
   instructions: PropTypes.string,
   image: PropTypes.string,
   id: PropTypes.string.isRequired,
+  likes: PropTypes.number,
   fullPost: PropTypes.bool,
 };
